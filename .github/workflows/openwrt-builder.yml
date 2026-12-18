@@ -252,6 +252,9 @@ jobs:
               make defconfig
               grep -Fxq "$singbox_selection" .config || { echo "sing-box dependency resolution failed" >&2; exit 1; }
             fi
+            for option in PACKAGE_dropbear DROPBEAR_CURVE25519 DROPBEAR_MLKEM768 DROPBEAR_SNTRUP761; do
+              grep -Fxq "CONFIG_${option}=y" .config || { echo "$DEV missing CONFIG_$option" >&2; exit 1; }
+            done
             make download -j$(nproc)
             
             # 5. 开始编译

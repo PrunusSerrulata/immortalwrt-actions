@@ -10,6 +10,27 @@
 # See /LICENSE for more information.
 #
 
+# Backport the complete Dropbear recipe and matching patches from OpenWrt 25.12.
+(
+    set -e
+    revision=6f0284357a3d4e0ae8eb71aeb0dcd9e362ed66ef # Dropbear 2026.95
+    pkg=package/network/services/dropbear
+    test -f "$pkg/Makefile"
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    git init -q "$tmp"
+    git -C "$tmp" remote add origin https://github.com/openwrt/openwrt.git
+    git -C "$tmp" fetch --depth=1 --filter=blob:none origin "$revision"
+    git -C "$tmp" checkout "$revision" -- "$pkg"
+    grep -qxF 'PKG_VERSION:=2026.95' "$tmp/$pkg/Makefile"
+    rm -rf "$pkg"
+    mv "$tmp/$pkg" "$pkg"
+)
+if [ $? -ne 0 ]; then
+    echo "Failed to prepare Dropbear" >&2
+    exit 1
+fi
+
 # Modify default IP
 sed -i 's/192.168.6.1/192.168.10.1/g' package/base-files/files/bin/config_generate
 
